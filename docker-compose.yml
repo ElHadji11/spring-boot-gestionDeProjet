@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:23.0.0
+    container_name: keycloak_esmt
+    command: start-dev
+
+    # C'est ici que la magie opère
+    # Docker va charger les variables du fichier .env automatiquement
+    env_file:
+      - .env
+
+    # On mappe explicitement les variables pour être sûr
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+
+      KC_TRANSACTION_XA_ENABLED: "false"
+
+      KC_DB: ${KC_DB}
+      KC_DB_URL: ${KC_DB_URL}
+      KC_DB_USERNAME: ${KC_DB_USERNAME}
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD}
+      KC_PROXY: edge # Important si vous êtes derrière un reverse proxy plus tard
+
+    ports:
+      - "9090:8080"
+
+    # Pas besoin de volume de données local si vous utilisez Neon (Cloud) !
+    # volumes:
+    #   - keycloak_data:/opt/keycloak/data
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:15
+    container_name: postgres_esmt
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: backend_recherche
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  keycloak_data:
+  postgres_data:

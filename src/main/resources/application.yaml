@@ -1,0 +1,48 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: service-gestion-projets
+
+  datasource:
+    url: jdbc:postgresql://ep-purple-fog-aip5fk4o-pooler.c-4.us-east-1.aws.neon.tech/neondb?sslmode=require
+    username: neondb_owner
+    password: npg_TxNjdFpWOl26
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  security:
+    oauth2:
+      # Configuration pour le login OAuth (pages web)
+      client:
+        registration:
+          keycloak:
+            provider: keycloak
+            client-id: backend-api
+            client-secret: sTQkXxcszdJhnCT1IwivkBR7VKdGoK4k
+            scope: openid,profile,email
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+        provider:
+          keycloak:
+            issuer-uri: http://localhost:9090/realms/esmt-realm
+            user-name-attribute: preferred_username
+  
+      # Configuration pour l'API REST (JWT)
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:9090/realms/esmt-realm
+          jwk-set-uri: http://localhost:9090/realms/esmt-realm/protocol/openid-connect/certs
+
+  mvc:
+    view:
+      prefix: /WEB-INF/jsp/
+      suffix: .jsp
